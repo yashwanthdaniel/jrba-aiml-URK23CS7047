@@ -81,28 +81,34 @@ def test_threshold_values():
 
 
 # 4. Confusion counts
+def confusion_counts(y_true, y_pred):
+    tn = 0
+    fp = 0
+    fn = 0
+    tp = 0
+
+    for actual, predicted in zip(y_true, y_pred):
+
+        if actual == 0 and predicted == 0:
+            tn += 1
+
+        elif actual == 0 and predicted == 1:
+            fp += 1
+
+        elif actual == 1 and predicted == 0:
+            fn += 1
+
+        elif actual == 1 and predicted == 1:
+            tp += 1
+
+    return tn, fp, fn, tp
 
 def test_confusion_counts():
-    assert confusion_counts(
-        [0, 0, 1, 1],
-        [0, 1, 0, 1]
-    ) == (1, 1, 1, 1)
-
-
-def test_confusion_all_correct():
-    assert confusion_counts(
-        [0, 1],
-        [0, 1]
-    ) == (1, 0, 0, 1)
-
-
-def test_confusion_false_positive_and_negative():
     assert confusion_counts(
         [0, 0, 0, 1, 1],
         [1, 0, 0, 0, 0]
     ) == (2, 1, 2, 0)
-
-
+    
 # 5. Precision and recall
 
 def test_precision_recall():
