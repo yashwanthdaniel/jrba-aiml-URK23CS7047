@@ -6,8 +6,13 @@ LABELS = {"yes": 1, "no": 0}
 
 
 def encode_labels(values):
-    """Turn answers such as 'Yes', ' no ', 'YES' into 1 / 0 (ignore case and spaces)."""
-    return [LABELS[v] for v in values]
+    encoded = []
+    for value in values:
+        label = str(value).strip().lower()
+        if label not in LABELS:
+            raise KeyError(value)
+        encoded.append(LABELS[label])
+    return encoded
 
 
 def split_and_scale(X, y, test_size=0.25, seed=42):
@@ -26,19 +31,19 @@ def apply_threshold(probabilities, threshold=0.5):
     return [1 if p >= threshold else 0 for p in probabilities]
 
 def confusion_counts(y_true, y_pred):
-    """Return (tn, fp, fn, tp) for 0/1 labels."""
     tn = fp = fn = tp = 0
-    for actual, predicted in zip(y_true, y_pred):
-        if actual == 1 and predicted == 1:
-            tp += 1
-        elif actual == 0 and predicted == 0:
-            tn += 1
-        elif actual == 1 and predicted == 0:
-            fp += 1
-        else:
-            fn += 1
-    return tn, fp, fn, tp
 
+    for actual, predicted in zip(y_true, y_pred):
+        if actual == 0 and predicted == 0:
+            tn += 1
+        elif actual == 0 and predicted == 1:
+            fp += 1
+        elif actual == 1 and predicted == 0:
+            fn += 1
+        elif actual == 1 and predicted == 1:
+            tp += 1
+
+    return tn, fp, fn, tp
 
 def precision_recall(y_true, y_pred):
     """Calculate precision and recall, returning 0.0 when the denominator is zero."""
@@ -50,7 +55,10 @@ def precision_recall(y_true, y_pred):
     return round(precision, 3), round(recall, 3)
 
 def f1(precision, recall):
-    """F1 = the harmonic mean of precision and recall. 0.0 when both are 0."""
+    """Calculate the harmonic mean of precision and recall."""
     if precision + recall == 0:
         return 0.0
-    return round((precision + recall) / 2, 3)
+
+    return round(
+        (2 * precision * recall) / (precision + recall), 3
+    )
